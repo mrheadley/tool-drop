@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber-Detective Mastery Lab — Form 2 Digital Citizenship</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-light: #334155;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --highlight: rgba(56, 189, 248, 0.25);
+    --highlight-active: #0284c7;
+  }
+
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--card-light);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+
+  header p {
+    margin: 4px 0 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .mastery-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: var(--card-light);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .badge.mastered {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--card-light);
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab-btn:hover { border-color: var(--accent); }
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-light);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  .coach-banner {
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .coach-banner strong { color: var(--accent); }
+
+  .scenario-box {
+    background: #0f172a;
+    border: 1px solid var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+    font-size: 1.05rem;
+  }
+
+  .clue {
+    background: var(--highlight);
+    border-bottom: 2px dashed var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline;
+  }
+
+  .clue:hover { background: rgba(56, 189, 248, 0.4); }
+  .clue.selected {
+    background: var(--highlight-active);
+    color: #fff;
+    border-bottom: 2px solid #fff;
+    font-weight: 600;
+  }
+
+  .step-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .question-group {
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--card-light);
+  }
+
+  .question-group:last-of-type { border-bottom: none; }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  select, button.action-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    border: 1px solid var(--card-light);
+    background: #0f172a;
+    color: var(--text);
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2, .tabs { grid-template-columns: 1fr; }
+  }
+
+  button.action-btn {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+
+  button.action-btn:hover { background: var(--accent-hover); color: #fff; }
+
+  .feedback {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    display: none;
+    font-size: 0.95rem;
+  }
+
+  .feedback.error {
+    display: block;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--danger);
+    color: #fecaca;
+  }
+
+  .feedback.partial {
+    display: block;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--warning);
+    color: #fde68a;
+  }
+
+  .feedback.success {
+    display: block;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid var(--success);
+    color: #bbf7d0;
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .dot {
+    height: 10px;
+    flex: 1;
+    border-radius: 99px;
+    background: var(--card-light);
+  }
+
+  .dot.done { background: var(--success); }
+  .dot.current { background: var(--accent); }
+
+  .certificate {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(56,189,248,0.15));
+    border: 2px solid var(--success);
+    border-radius: 16px;
+    margin-top: 24px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>🕵️ Cyber-Detective Mastery Lab</h1>
+      <p>Form 2 Digital Citizenship · Evidence & Concept Trainer</p>
+    </div>
+    <div class="mastery-bar">
+      <div class="badge" id="badge-1">🪑 Stool Inspector: 0/3</div>
+      <div class="badge" id="badge-2">🔥 Escalation Tracker: 0/5</div>
+      <div class="badge" id="badge-3">🎭 Role Radar: 0/4</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchModule(1)" id="tab-1">1. Three-Legged Stool</button>
+    <button class="tab-btn" onclick="switchModule(2)" id="tab-2">2. Escalation Steps</button>
+    <button class="tab-btn" onclick="switchModule(3)" id="tab-3">3. Harassment Roles</button>
+  </div>
+
+  <div class="panel" id="app-panel"></div>
+
+  <div class="certificate" id="cert-box">
+    <h2>🏆 Mastery Unlocked: Certified Cyber-Detective!</h2>
+    <p>You proved every single answer using specific evidence from the scenarios—no vague guesses! Show this screen to your teacher.</p>
+  </div>
+</div>
+
+<script>
+const state = {
+  activeModule: 1,
+  mod1Index: 0,
+  mod1Done: [false, false, false],
+  mod2Index: 0,
+  mod2Done: [false, false, false, false, false],
+  mod3Index: 0,
+  mod3Done: [false, false, false, false]
+};
+
+// MODULE 1 DATA: Three-Legged Stool
+const mod1Data = [
+  {
+    title: "Case 1A: The Gaming Squad Kick",
+    coachTip: "Rule: First click the highlighted clues in the story that prove each leg of the stool, then choose your answers below!",
+    textParts: [
+      { text: "Three popular boys in Form 2 ", clueId: null },
+      { text: "kick Sam out of their weekend Fortnite squad every Friday night", clueId: "c1" },
+      { text: ", ", clueId: null },
+      { text: "post clips of him losing in the class Discord so everyone laughs", clueId: "c2" },
+      { text: ", and ", clueId: null },
+      { text: "ignore him when he asks why they keep doing it", clueId: "c3" },
+      { text: ".", clueId: null }
+    ],
+    requiredClues: ["c1", "c2", "c3"],
+    leg1: "yes",
+    leg2: "yes",
+    leg3: "yes",
+    verdict: "cyberbullying",
+    explanation: "Spot on! All 3 legs are present: (1) Posting clips to make people laugh is intentional harm, (2) kicking him every Friday night is repetition, and (3) three popular boys ganging up on one person in a class server is a power imbalance."
+  },
+  {
+    title: "Case 1B: The Group Project Clash",
+    coachTip: "Check carefully: Are both students on equal footing, or is one person targeting the other?",
+    textParts: [
+      { text: "Two lab partners, Elena and Leo, ", clueId: null },
+      { text: "argue back and forth over WhatsApp", clueId: "c1" },
+      { text: " about who forgot to save their science slides. ", clueId: null },
+      { text: "Both blame each other and both get frustrated", clueId: "c2" },
+      { text: ", until finally ", clueId: null },
+      { text: "they split the remaining slides so they can finish before morning", clueId: "c3" },
+      { text: ".", clueId: null }
+    ],
+    requiredClues: ["c1", "c2", "c3"],
+    leg1: "no",
+    leg2: "no",
+    leg3: "no",
+    verdict: "conflict",
+    explanation: "Correct! This is a Conflict, not cyberbullying. Both partners have equal power, both speak up, neither is trying to humiliate the other, and both work to resolve it."
+  },
+  {
+    title: "Case 1C: The Accidental Vent",
+    coachTip: "Remember: If even ONE leg of the stool is missing, the stool falls over!",
+    textParts: [
+      { text: "Mia was frustrated with her little sister and ", clueId: null },
+      { text: "meant to text her mom", clueId: "c1" },
+      { text: ", 'She is being so annoying today.' By mistake, ", clueId: null },
+      { text: "she sent it once to her cousin Maya", clueId: "c2" },
+      { text: ". When Maya felt hurt, ", clueId: null },
+      { text: "Mia immediately called her to apologize and explain", clueId: "c3" },
+      { text: ".", clueId: null }
+    ],
+    requiredClues: ["c1", "c2", "c3"],
+    leg1: "no",
+    leg2: "no",
+    leg3: "no",
+    verdict: "conflict",
+    explanation: "Great catch! Leg 1 (Intentional Harm) and Leg 2 (Repetition) are missing. It was an honest mistake sent once, and Mia repaired the impact immediately."
+  }
+];
+
+// MODULE 2 DATA: Escalation Steps
+const mod2Data = [
+  {
+    stepNum: 1,
+    title: "Stage 1: The Roblox Fashion Show",
+    textParts: [
+      { text: "In a public Roblox Fashion Show server, ", clueId: null },
+      { text: "two players debate in the chat about whether neon colors fit the 'Winter' theme", clueId: "e1" },
+      { text: ". Both players share their opinions about the game rules.", clueId: null }
+    ],
+    requiredClue: "e1",
+    term: "conflict",
+    why: "topic",
+    feedbackWin: "Nailed it! They are debating the game theme on equal footing—that's a normal Conflict/Disagreement."
+  },
+  {
+    stepNum: 2,
+    title: "Stage 2: The Personal Insult",
+    textParts: [
+      { text: "Suddenly, a user named KingBlox jumps in and types directly to one player: ", clueId: null },
+      { text: "'Your avatar looks like actual garbage and you have zero brain cells.'", clueId: "e2" }
+    ],
+    requiredClue: "e2",
+    term: "flaming",
+    why: "person",
+    feedbackWin: "Exact match! Flaming targets a person with hostile, insulting words rather than debating the game."
+  },
+  {
+    stepNum: 3,
+    title: "Stage 3: The Crowd Joins In",
+    textParts: [
+      { text: "Seeing KingBlox's message, ", clueId: null },
+      { text: "six other players crowd around the target's avatar and spam 'UGLY' and vomit emojis", clueId: "e3" },
+      { text: " in the public chat.", clueId: null }
+    ],
+    requiredClue: "e3",
+    term: "pileon",
+    why: "crowd",
+    feedbackWin: "Yes! When multiple people join in at once to attack a single target, it becomes a Pile-on / Cyber-mob."
+  },
+  {
+    stepNum: 4,
+    title: "Stage 4: Downplaying the Harm",
+    textParts: [
+      { text: "The targeted player types back angrily, 'Stop it, you guys are being jerks!' The crowd replies: ", clueId: null },
+      { text: "'Relax bro, it's just pixels, why are you crying? Learn to take a joke!'", clueId: "e4" }
+    ],
+    requiredClue: "e4",
+    term: "pileon",
+    why: "downplay",
+    feedbackWin: "Sharp eye! Fighting back 'fed the troll,' and the crowd used the classic downplaying trick ('learn to take a joke') to keep piling on."
+  },
+  {
+    stepNum: 5,
+    title: "Stage 5: Following Across Games",
+    textParts: [
+      { text: "The target leaves the game, blocks KingBlox, and asks them to stop. Over the next two days, ", clueId: null },
+      { text: "KingBlox uses three alt accounts to track the player into other games and send hateful DMs", clueId: "e5" },
+      { text: ".", clueId: null }
+    ],
+    requiredClue: "e5",
+    term: "harassment",
+    why: "unwanted",
+    feedbackWin: "100% right! Repeated, unwanted abuse that continues after being asked to stop—and across new accounts—is serious Harassment."
+  }
+];
+
+// MODULE 3 DATA: Harassment Roles
+const mod3Data = [
+  {
+    title: "Role 1: The Voice Note Leak (Tasha)",
+    story: "Someone records a voice note of Andre singing off-key in music class and drops it into the 35-person Form 2 server. Watch what Tasha does:",
+    textParts: [
+      { text: "Tasha listens to the voice note, sees the 'seen' counter go up, and ", clueId: null },
+      { text: "closes the chat without saying anything because she figures someone else will handle it", clueId: "r1" },
+      { text: ".", clueId: null }
+    ],
+    requiredClue: "r1",
+    role: "passive",
+    impact: "approval",
+    feedbackWin: "Correct! Tasha is a Passive Bystander. Doing nothing isn't neutral—to the target, silence looks like approval."
+  },
+  {
+    title: "Role 2: The Voice Note Leak (Caleb)",
+    story: "In the same Form 2 server, watch what Caleb does with Andre's voice note:",
+    textParts: [
+      { text: "Caleb ", clueId: null },
+      { text: "downloads Andre's singing clip, adds laughing sound effects, and re-posts it", clueId: "r2" },
+      { text: " so more people see it.", clueId: null }
+    ],
+    requiredClue: "r2",
+    role: "reinforcer",
+    impact: "fuel",
+    feedbackWin: "Spot on! Caleb is a Reinforcer—sharing, laughing, or remixing adds fuel to the fire and encourages the bully."
+  },
+  {
+    title: "Role 3: The Voice Note Leak (Sonia)",
+    story: "Next, look at how Sonia responds in the server:",
+    textParts: [
+      { text: "Sonia types in the chat, 'Guys, delete this, it's not cool,' and ", clueId: null },
+      { text: "uses the app's report tool to flag the message to the moderators", clueId: "r3" },
+      { text: ".", clueId: null }
+    ],
+    requiredClue: "r3",
+    role: "upstander",
+    impact: "stop",
+    feedbackWin: "Yes! Sonia is an Upstander—she stepped up to interrupt the behavior and used the reporting tool."
+  },
+  {
+    title: "Role 4: The Voice Note Leak (Devon)",
+    story: "Finally, look at what Devon does privately:",
+    textParts: [
+      { text: "Devon doesn't like arguing in big group chats, so he ", clueId: null },
+      { text: "sends Andre a private DM saying 'That was messed up, are you okay?' and plays games with him later", clueId: "r4" },
+      { text: ".", clueId: null }
+    ],
+    requiredClue: "r4",
+    role: "ally",
+    impact: "alone",
+    feedbackWin: "Awesome! Devon is an Ally—a quiet, direct form of upstanding that reminds the target they are not alone."
+  }
+];
+
+let selectedClues = new Set();
+
+function switchModule(num) {
+  state.activeModule = num;
+  selectedClues.clear();
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === num);
+  });
+  render();
+}
+
+function toggleClue(id) {
+  if (selectedClues.has(id)) {
+    selectedClues.delete(id);
+  } else {
+    selectedClues.add(id);
+  }
+  document.querySelectorAll(`.clue[data-id="${id}"]`).forEach(el => {
+    el.classList.toggle('selected', selectedClues.has(id));
+  });
+}
+
+function renderTextWithClues(parts) {
+  return parts.map(p => {
+    if (!p.clueId) return `<span>${p.text}</span>`;
+    const isSel = selectedClues.has(p.clueId) ? 'selected' : '';
+    return `<span class="clue ${isSel}" data-id="${p.clueId}" onclick="toggleClue('${p.clueId}')">${p.text}</span>`;
+  }).join('');
+}
+
+function updateMasteryUI() {
+  const c1 = state.mod1Done.filter(Boolean).length;
+  const c2 = state.mod2Done.filter(Boolean).length;
+  const c3 = state.mod3Done.filter(Boolean).length;
+
+  const b1 = document.getElementById('badge-1');
+  const b2 = document.getElementById('badge-2');
+  const b3 = document.getElementById('badge-3');
+
+  b1.textContent = `🪑 Stool Inspector: ${c1}/3`;
+  b2.textContent = `🔥 Escalation Tracker: ${c2}/5`;
+  b3.textContent = `🎭 Role Radar: ${c3}/4`;
+
+  b1.classList.toggle('mastered', c1 === 3);
+  b2.classList.toggle('mastered', c2 === 5);
+  b3.classList.toggle('mastered', c3 === 4);
+
+  if (c1 === 3 && c2 === 5 && c3 === 4) {
+    document.getElementById('cert-box').style.display = 'block';
+  }
+}
+
+function render() {
+  const panel = document.getElementById('app-panel');
+
+  if (state.activeModule === 1) {
+    const item = mod1Data[state.mod1Index];
+    const dots = mod1Data.map((_, i) => `<div class="dot ${state.mod1Done[i] ? 'done' : (i === state.mod1Index ? 'current' : '')}"></div>`).join('');
+    panel.innerHTML = `
+      <div class="progress-dots">${dots}</div>
+      <span class="step-label">Module 1 · Scenario ${state.mod1Index + 1} of 3</span>
+      <h2>${item.title}</h2>
+      <div class="coach-banner"><strong>🕵️ Detective Rule:</strong> ${item.coachTip}</div>
+      <div class="scenario-box">${renderTextWithClues(item.textParts)}</div>
+
+      <div class="grid-2">
+        <div class="question-group">
+          <label>Leg 1: Intentional Harm (Done on purpose to hurt?)</label>
+          <select id="m1-l1">
+            <option value="">-- Choose --</option>
+            <option value="yes">Yes — Targeted harm on purpose</option>
+            <option value="no">No — Not trying to humiliate/hurt</option>
+          </select>
+        </div>
+        <div class="question-group">
+          <label>Leg 2: Repetition (Happens more than once / spreads?)</label>
+          <select id="m1-l2">
+            <option value="">-- Choose --</option>
+            <option value="yes">Yes — Repeated over time or shared</option>
+            <option value="no">No — Single debate or one-off mistake</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="question-group">
+          <label>Leg 3: Power Imbalance (One side holds more power?)</label>
+          <select id="m1-l3">
+            <option value="">-- Choose --</option>
+            <option value="yes">Yes — Group numbers / status / control</option>
+            <option value="no">No — Both sides are equals</option>
+          </select>
+        </div>
+        <div class="question-group">
+          <label>Final Verdict (Does the stool stand?)</label>
+          <select id="m1-verdict">
+            <option value="">-- Choose Verdict --</option>
+            <option value="cyberbullying">Cyberbullying (All 3 legs present)</option>
+            <option value="conflict">Conflict / Accident (Missing at least 1 leg)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="action-btn" onclick="checkMod1()">Verify Evidence & Verdict</button>
+      <div id="feedback-box" class="feedback"></div>
+    `;
+  }
+
+  else if (state.activeModule === 2) {
+    const item = mod2Data[state.mod2Index];
+    const dots = mod2Data.map((_, i) => `<div class="dot ${state.mod2Done[i] ? 'done' : (i === state.mod2Index ? 'current' : '')}"></div>`).join('');
+    panel.innerHTML = `
+      <div class="progress-dots">${dots}</div>
+      <span class="step-label">Module 2 · Escalation Stage ${item.stepNum} of 5</span>
+      <h2>${item.title}</h2>
+      <div class="coach-banner"><strong>🕵️ Detective Rule:</strong> Click the highlighted clue in the chat that proves the behavior, then name the term and why it fits.</div>
+      <div class="scenario-box">${renderTextWithClues(item.textParts)}</div>
+
+      <div class="grid-2">
+        <div class="question-group">
+          <label>1. Identify the Escalation Term:</label>
+          <select id="m2-term">
+            <option value="">-- Select Term --</option>
+            <option value="conflict">Conflict / Disagreement</option>
+            <option value="trolling">Trolling</option>
+            <option value="flaming">Flaming</option>
+            <option value="pileon">Pile-on / Cyber-mob</option>
+            <option value="harassment">Harassment</option>
+          </select>
+        </div>
+        <div class="question-group">
+          <label>2. Specific Evidence Justification:</label>
+          <select id="m2-why">
+            <option value="">-- Select Why --</option>
+            <option value="topic">Two equals are debating a game topic, not attacking a person</option>
+            <option value="person">Direct personal insult aimed at wounding the player</option>
+            <option value="crowd">Multiple players join in at once to mock one target</option>
+            <option value="downplay">Crowd uses target's reaction against them ('take a joke')</option>
+            <option value="unwanted">Repeated unwanted abuse across alt accounts after being blocked</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="action-btn" onclick="checkMod2()">Check Escalation Stage</button>
+      <div id="feedback-box" class="feedback"></div>
+    `;
+  }
+
+  else if (state.activeModule === 3) {
+    const item = mod3Data[state.mod3Index];
+    const dots = mod3Data.map((_, i) => `<div class="dot ${state.mod3Done[i] ? 'done' : (i === state.mod3Index ? 'current' : '')}"></div>`).join('');
+    panel.innerHTML = `
+      <div class="progress-dots">${dots}</div>
+      <span class="step-label">Module 3 · Character ${state.mod3Index + 1} of 4</span>
+      <h2>${item.title}</h2>
+      <p style="color: var(--muted); margin-top: 0;">${item.story}</p>
+      <div class="coach-banner"><strong>🕵️ Detective Rule:</strong> Click the specific action clue in the box below, then identify their role and its impact.</div>
+      <div class="scenario-box">${renderTextWithClues(item.textParts)}</div>
+
+      <div class="grid-2">
+        <div class="question-group">
+          <label>1. Which Role is this person playing?</label>
+          <select id="m3-role">
+            <option value="">-- Select Role --</option>
+            <option value="passive">Passive Bystander</option>
+            <option value="reinforcer">Reinforcer</option>
+            <option value="upstander">Upstander</option>
+            <option value="ally">Ally</option>
+          </select>
+        </div>
+        <div class="question-group">
+          <label>2. Why does this action matter?</label>
+          <select id="m3-impact">
+            <option value="">-- Select Impact --</option>
+            <option value="approval">Silence signals approval and leaves the target feeling alone</option>
+            <option value="fuel">Sharing or laughing acts as fuel that encourages the bully</option>
+            <option value="stop">Speaking up and reporting interrupts the harm safely</option>
+            <option value="alone">Private check-ins comfort the target and show they aren't alone</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="action-btn" onclick="checkMod3()">Verify Role & Impact</button>
+      <div id="feedback-box" class="feedback"></div>
+    `;
+  }
+}
+
+function showFeedback(type, msg, nextFn) {
+  const fb = document.getElementById('feedback-box');
+  fb.className = `feedback ${type}`;
+  fb.innerHTML = msg + (nextFn ? `<br><button class="action-btn" style="margin-top:12px; max-width:240px;" onclick="${nextFn}">Continue →</button>` : '');
+}
+
+function checkMod1() {
+  const item = mod1Data[state.mod1Index];
+  const hasAllClues = item.requiredClues.every(c => selectedClues.has(c));
+  if (!hasAllClues) {
+    showFeedback('partial', '⚠️ <strong>Missing Evidence!</strong> You must click ALL THREE highlighted clues in the story above before submitting. Point to the evidence first!');
+    return;
+  }
+
+  const l1 = document.getElementById('m1-l1').value;
+  const l2 = document.getElementById('m1-l2').value;
+  const l3 = document.getElementById('m1-l3').value;
+  const v = document.getElementById('m1-verdict').value;
+
+  if (!l1 || !l2 || !l3 || !v) {
+    showFeedback('partial', '⚠️ Please fill in all three legs of the stool and your final verdict.');
+    return;
+  }
+
+  if (l1 === item.leg1 && l2 === item.leg2 && l3 === item.leg3 && v === item.verdict) {
+    state.mod1Done[state.mod1Index] = true;
+    updateMasteryUI();
+    const nextAction = state.mod1Index < mod1Data.length - 1 ? 'nextMod1()' : 'switchModule(2)';
+    showFeedback('success', `✅ <strong>Mastered!</strong> ${item.explanation}`, nextAction);
+  } else {
+    let hint = '❌ <strong>Not quite!</strong> Check your legs again: ';
+    if (l1 !== item.leg1) hint += 'Look at Leg 1 (was the harm done on purpose to humiliate?). ';
+    if (l2 !== item.leg2) hint += 'Look at Leg 2 (did it happen repeatedly over time?). ';
+    if (l3 !== item.leg3) hint += 'Look at Leg 3 (did one side have more power/numbers, or were they equals?). ';
+    if (v !== item.verdict) hint += 'Remember: ALL 3 legs must be YES for Cyberbullying!';
+    showFeedback('error', hint);
+  }
+}
+
+function nextMod1() {
+  state.mod1Index++;
+  selectedClues.clear();
+  render();
+}
+
+function checkMod2() {
+  const item = mod2Data[state.mod2Index];
+  if (!selectedClues.has(item.requiredClue)) {
+    showFeedback('partial', '⚠️ <strong>Click the Evidence!</strong> Tap the highlighted phrase in the story box that proves what is happening in this stage.');
+    return;
+  }
+
+  const term = document.getElementById('m2-term').value;
+  const why = document.getElementById('m2-why').value;
+
+  if (!term || !why) {
+    showFeedback('partial', '⚠️ Select both the Escalation Term and the Evidence Justification.');
+    return;
+  }
+
+  if (term === item.term && why === item.why) {
+    state.mod2Done[state.mod2Index] = true;
+    updateMasteryUI();
+    const nextAction = state.mod2Index < mod2Data.length - 1 ? 'nextMod2()' : 'switchModule(3)';
+    showFeedback('success', `✅ <strong>Stage Mastered!</strong> ${item.feedbackWin}`, nextAction);
+  } else {
+    let hint = '❌ <strong>Coach Tip:</strong> ';
+    if (term === 'trolling' && item.term === 'flaming') {
+      hint += 'Remember the rule: <em>Trolling</em> baits the whole conversation; <em>Flaming</em> attacks a specific person with insults.';
+    } else if (term !== item.term) {
+      hint += 'Look closely at how many people are involved and whether it moved to private messages after being blocked.';
+    } else {
+      hint += 'You got the term right, but match the exact reason from the story!';
+    }
+    showFeedback('error', hint);
+  }
+}
+
+function nextMod2() {
+  state.mod2Index++;
+  selectedClues.clear();
+  render();
+}
+
+function checkMod3() {
+  const item = mod3Data[state.mod3Index];
+  if (!selectedClues.has(item.requiredClue)) {
+    showFeedback('partial', '⚠️ <strong>Click the Evidence!</strong> Tap the highlighted action in the scenario box before choosing their role.');
+    return;
+  }
+
+  const role = document.getElementById('m3-role').value;
+  const impact = document.getElementById('m3-impact').value;
+
+  if (!role || !impact) {
+    showFeedback('partial', '⚠️ Choose both the Role and Why it matters.');
+    return;
+  }
+
+  if (role === item.role && impact === item.impact) {
+    state.mod3Done[state.mod3Index] = true;
+    updateMasteryUI();
+    const nextAction = state.mod3Index < mod3Data.length - 1 ? 'nextMod3()' : null;
+    showFeedback('success', `✅ <strong>Role Mastered!</strong> ${item.feedbackWin}`, nextAction);
+  } else {
+    let hint = '❌ <strong>Coach Tip:</strong> ';
+    if ((role === 'upstander' || role === 'ally') && (item.role === 'upstander' || item.role === 'ally')) {
+      hint += 'Close! Both help the target. An <em>Upstander</em> steps in to stop/report the post; an <em>Ally</em> focuses on comforting the target privately.';
+    } else {
+      hint += 'Re-read the highlighted clue: Did they stay silent, join in, report it, or comfort the target?';
+    }
+    showFeedback('error', hint);
+  }
+}
+
+function nextMod3() {
+  state.mod3Index++;
+  selectedClues.clear();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

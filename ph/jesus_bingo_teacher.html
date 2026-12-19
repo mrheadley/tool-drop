@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Jesus Bingo! — Teacher Caller</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3fa;
+      --primary: #1e4d8c;
+      --primary-dark: #153766;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --text: #1e293b;
+      --muted: #52637a;
+      --border: #dbe3ee;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: env(safe-area-inset-top, 0px) 14px calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #2b6cb0);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    header h1 {
+      margin: 4px 0 4px;
+      font-size: 1.7rem;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.94;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Collapsible Game Guide */
+    details.guide summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    details.guide summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.guide summary::after {
+      content: "Show";
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    details.guide[open] summary::after {
+      content: "Hide";
+    }
+
+    .guide-body {
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .guide-body h3 {
+      margin: 12px 0 6px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .guide-body p {
+      margin: 0 0 8px;
+    }
+
+    .guide-body ol {
+      margin: 0 0 10px;
+      padding-left: 20px;
+    }
+
+    .guide-body li {
+      margin-bottom: 5px;
+    }
+
+    .reinforcement {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .reinforcement strong {
+      display: block;
+      margin-top: 4px;
+      color: #92400e;
+    }
+
+    /* Caller Stage */
+    .caller {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #3b82f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .clue-stage {
+      min-height: 210px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .clue-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .clue-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .clue-tip {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .answer-box {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--success-soft);
+      border: 1px solid #86efac;
+      color: var(--success);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .answer-box.visible {
+      display: flex;
+    }
+
+    .answer-caption {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .answer-word {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .done-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .done-banner.visible {
+      display: flex;
+    }
+
+    .done-badge {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .done-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .done-msg {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--muted);
+      max-width: 36ch;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.12rem;
+      padding: 16px 18px;
+      width: 100%;
+      box-shadow: 0 6px 16px rgba(30, 77, 140, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.08rem;
+      padding: 16px 18px;
+      width: 100%;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      padding: 12px 14px;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* Called History */
+    .history {
+      padding: 14px 18px 18px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .sort-btn {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .history-empty {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .history-word {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .history-clue {
+      color: var(--muted);
+      font-size: 0.83rem;
+      text-align: right;
+    }
+
+    @media (min-width: 600px) {
+      .clue-text {
+        font-size: 1.7rem;
+      }
+      .answer-word {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="eyebrow">Elijah Centre Project Heritage</div>
+      <h1>Jesus Bingo!</h1>
+      <p class="subtitle">Goal (10–15 minutes): Recall Jesus at age 12, His baptism, His disciples, and His death and resurrection.</p>
+    </header>
+
+    <section class="card">
+      <details class="guide" open>
+        <summary>How to Play &amp; Reinforcement</summary>
+        <div class="guide-body">
+          <h3>How to play</h3>
+          <ol>
+            <li>Print and cut the four cards. Give each child or group a card and paper counters.</li>
+            <li>Cover the <strong>FREE SPACE</strong>. Call a clue from the bank; allow kids to name the answer before covering it.</li>
+            <li>For younger kids, say the answer after the clue and help them find it.</li>
+            <li>Five in a row (across, down or diagonally) wins: <strong>“JESUS BINGO!”</strong></li>
+            <li>Ask the winners to explain two covered words and connect one to their own lives.</li>
+          </ol>
+          <div class="reinforcement">
+            <strong>Reinforcement</strong>
+            What we remember about Jesus should help us become more like Him.
+            <strong>I CAN be like Jesus!</strong>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card caller" aria-live="polite">
+      <div class="status-row">
+        <span id="counterText">Ready to start</span>
+        <span id="remainingText">53 clues left</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="clue-stage" id="clueStage">
+        <div id="activeView" style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%;">
+          <span class="clue-label" id="clueLabel">Teacher Reference</span>
+          <p class="clue-text" id="clueText">Tap “Start Game” to draw your first random clue.</p>
+          <p class="clue-tip" id="clueTip">Say the clue first, then confirm the word.</p>
+
+          <div class="answer-box" id="answerBox">
+            <span class="answer-caption">Confirm Word</span>
+            <span class="answer-word" id="answerWord"></span>
+          </div>
+        </div>
+
+        <div class="done-banner" id="doneBanner">
+          <div class="done-badge" aria-hidden="true">&#127881;</div>
+          <h2 class="done-title">All 53 Clues Are Done!</h2>
+          <p class="done-msg">You have called every clue in the bank. Would you like to shuffle the clues and restart the game?</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-primary" id="nextBtn">Start Game</button>
+        <button type="button" class="btn-accent" id="restartDoneBtn" style="display:none;">Yes, Restart Game</button>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="revealBtn" disabled>Show Word</button>
+          <button type="button" class="btn-secondary" id="restartBtn">Restart</button>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="autoRevealToggle" />
+            Always show word with clue
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card history">
+      <div class="history-header">
+        <h2>Called Words (<span id="calledCount">0</span>)</h2>
+        <button type="button" class="sort-btn" id="sortBtn">Sort: Latest First</button>
+      </div>
+      <p class="history-empty" id="historyEmpty">No clues called yet. Called words will appear here so you can check a winning Bingo card.</p>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const CLUE_BANK = [
+  {
+    "word": "Temple",
+    "clue": "Where Jesus was found at age 12"
+  },
+  {
+    "word": "Mary",
+    "clue": "Jesus’ mother"
+  },
+  {
+    "word": "Joseph",
+    "clue": "Mary’s husband"
+  },
+  {
+    "word": "Teachers",
+    "clue": "People Jesus listened to in the temple"
+  },
+  {
+    "word": "Wisdom",
+    "clue": "What Jesus grew in (Luke 2:52)"
+  },
+  {
+    "word": "Jordan River",
+    "clue": "River where Jesus was baptised"
+  },
+  {
+    "word": "John the Baptist",
+    "clue": "Person who baptised Jesus"
+  },
+  {
+    "word": "Dove",
+    "clue": "Form in which the Spirit descended"
+  },
+  {
+    "word": "Heaven",
+    "clue": "Where the voice came from at baptism"
+  },
+  {
+    "word": "Voice",
+    "clue": "What was heard from heaven"
+  },
+  {
+    "word": "Disciples",
+    "clue": "People Jesus called to follow Him"
+  },
+  {
+    "word": "Peter",
+    "clue": "Simon’s other name"
+  },
+  {
+    "word": "Follow Me",
+    "clue": "Jesus’ invitation to His disciples"
+  },
+  {
+    "word": "Fishermen",
+    "clue": "Work Peter and Andrew did"
+  },
+  {
+    "word": "Cross",
+    "clue": "Where Jesus died for our sins"
+  },
+  {
+    "word": "Forgiveness",
+    "clue": "Letting go of wrongs done to us"
+  },
+  {
+    "word": "Salvation",
+    "clue": "God’s gift through Jesus"
+  },
+  {
+    "word": "Tomb",
+    "clue": "Place where Jesus was buried"
+  },
+  {
+    "word": "Resurrection",
+    "clue": "Jesus rising from the dead"
+  },
+  {
+    "word": "Passover",
+    "clue": "Festival Jesus attended at age 12"
+  },
+  {
+    "word": "Nazareth",
+    "clue": "Town where Jesus grew up"
+  },
+  {
+    "word": "Baptism",
+    "clue": "What John did to Jesus in the river"
+  },
+  {
+    "word": "Prayer",
+    "clue": "Talking to God"
+  },
+  {
+    "word": "Kingdom",
+    "clue": "What Jesus taught about God’s rule"
+  },
+  {
+    "word": "Age 12",
+    "clue": "Jesus’ age at the temple visit"
+  },
+  {
+    "word": "Jerusalem",
+    "clue": "City where the temple was"
+  },
+  {
+    "word": "Father",
+    "clue": "Whose will Jesus chose to do"
+  },
+  {
+    "word": "Water",
+    "clue": "What Jesus was baptised in"
+  },
+  {
+    "word": "John",
+    "clue": "Brother of James, a disciple"
+  },
+  {
+    "word": "Holy Spirit",
+    "clue": "Who descended at Jesus’ baptism"
+  },
+  {
+    "word": "Beloved Son",
+    "clue": "What the Father called Jesus"
+  },
+  {
+    "word": "James",
+    "clue": "Brother of John, a disciple"
+  },
+  {
+    "word": "Obedience",
+    "clue": "Doing what God desires"
+  },
+  {
+    "word": "Matthew",
+    "clue": "Disciple who was a tax collector"
+  },
+  {
+    "word": "Simon",
+    "clue": "Peter’s original name"
+  },
+  {
+    "word": "Saviour",
+    "clue": "Jesus who saves us"
+  },
+  {
+    "word": "Love",
+    "clue": "What God showed by sending Jesus"
+  },
+  {
+    "word": "Sacrifice",
+    "clue": "What Jesus made for us on the cross"
+  },
+  {
+    "word": "Risen",
+    "clue": "Jesus is no longer dead"
+  },
+  {
+    "word": "Gospel",
+    "clue": "Message of good news about Jesus"
+  },
+  {
+    "word": "Jesus",
+    "clue": "God’s Son"
+  },
+  {
+    "word": "Lost",
+    "clue": "What Mary and Joseph thought Jesus was"
+  },
+  {
+    "word": "Maturity",
+    "clue": "Growing to become more like Jesus"
+  },
+  {
+    "word": "Miracles",
+    "clue": "Amazing works Jesus performed"
+  },
+  {
+    "word": "Death",
+    "clue": "What Jesus experienced on the cross"
+  },
+  {
+    "word": "Buried",
+    "clue": "What happened to Jesus’ body after death"
+  },
+  {
+    "word": "Grace",
+    "clue": "God’s undeserved kindness"
+  },
+  {
+    "word": "Faith",
+    "clue": "Trusting God"
+  },
+  {
+    "word": "Son of God",
+    "clue": "Who Jesus is"
+  },
+  {
+    "word": "Andrew",
+    "clue": "Peter’s brother"
+  },
+  {
+    "word": "Empty Tomb",
+    "clue": "What was found after Jesus rose"
+  },
+  {
+    "word": "New Life",
+    "clue": "Life God gives through Jesus"
+  },
+  {
+    "word": "Good News",
+    "clue": "Meaning of the word gospel"
+  }
+];
+
+    let deck = [];
+    let currentIndex = -1;
+    let called = [];
+    let answerVisible = false;
+    let sortAlphabetical = false;
+
+    const counterText = document.getElementById("counterText");
+    const remainingText = document.getElementById("remainingText");
+    const progressFill = document.getElementById("progressFill");
+    const activeView = document.getElementById("activeView");
+    const doneBanner = document.getElementById("doneBanner");
+    const clueLabel = document.getElementById("clueLabel");
+    const clueText = document.getElementById("clueText");
+    const clueTip = document.getElementById("clueTip");
+    const answerBox = document.getElementById("answerBox");
+    const answerWord = document.getElementById("answerWord");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartDoneBtn = document.getElementById("restartDoneBtn");
+    const revealBtn = document.getElementById("revealBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const autoRevealToggle = document.getElementById("autoRevealToggle");
+    const calledCount = document.getElementById("calledCount");
+    const historyEmpty = document.getElementById("historyEmpty");
+    const historyList = document.getElementById("historyList");
+    const sortBtn = document.getElementById("sortBtn");
+    const guideDetails = document.querySelector("details.guide");
+
+    function shuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initGame() {
+      deck = shuffle(CLUE_BANK);
+      currentIndex = -1;
+      called = [];
+      answerVisible = false;
+      render();
+    }
+
+    function nextClue() {
+      // Auto-collapse the guide once play starts to give more room on phones
+      if (currentIndex === -1 && guideDetails && guideDetails.open) {
+        guideDetails.open = false;
+      }
+
+      if (currentIndex + 1 < deck.length) {
+        currentIndex += 1;
+        called.push(deck[currentIndex]);
+        answerVisible = autoRevealToggle.checked;
+      } else {
+        // Move into finished state
+        currentIndex = deck.length;
+      }
+      render();
+    }
+
+    function toggleAnswer() {
+      if (currentIndex < 0 || currentIndex >= deck.length) return;
+      answerVisible = !answerVisible;
+      renderAnswer();
+    }
+
+    function renderAnswer() {
+      if (currentIndex >= 0 && currentIndex < deck.length) {
+        answerWord.textContent = deck[currentIndex].word;
+        answerBox.classList.toggle("visible", answerVisible);
+        revealBtn.textContent = answerVisible ? "Hide Word" : "Show Word";
+      } else {
+        answerBox.classList.remove("visible");
+        revealBtn.textContent = "Show Word";
+      }
+    }
+
+    function renderHistory() {
+      calledCount.textContent = String(called.length);
+      if (called.length === 0) {
+        historyEmpty.style.display = "block";
+        historyList.innerHTML = "";
+        return;
+      }
+      historyEmpty.style.display = "none";
+
+      const items = sortAlphabetical
+        ? called.slice().sort((a, b) => a.word.localeCompare(b.word))
+        : called.slice().reverse();
+
+      historyList.innerHTML = "";
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "history-item";
+
+        const wordSpan = document.createElement("span");
+        wordSpan.className = "history-word";
+        wordSpan.textContent = item.word;
+
+        const clueSpan = document.createElement("span");
+        clueSpan.className = "history-clue";
+        clueSpan.textContent = item.clue;
+
+        li.appendChild(wordSpan);
+        li.appendChild(clueSpan);
+        historyList.appendChild(li);
+      }
+    }
+
+    function render() {
+      const total = deck.length;
+      const shownCount = called.length;
+      const remaining = total - shownCount;
+      const pct = total > 0 ? (shownCount / total) * 100 : 0;
+
+      progressFill.style.width = pct + "%";
+
+      if (currentIndex === -1) {
+        counterText.textContent = "Ready to start";
+        remainingText.textContent = `${total} clues`;
+        activeView.style.display = "flex";
+        doneBanner.classList.remove("visible");
+        clueLabel.textContent = "Teacher Reference";
+        clueText.textContent = "Tap “Start Game” to draw your first random clue.";
+        clueTip.style.display = "block";
+        nextBtn.style.display = "block";
+        nextBtn.textContent = "Start Game";
+        restartDoneBtn.style.display = "none";
+        revealBtn.disabled = true;
+      } else if (currentIndex < total) {
+        const current = deck[currentIndex];
+        counterText.textContent = `Clue ${currentIndex + 1} of ${total}`;
+        remainingText.textContent = remaining === 0 ? "Final clue!" : `${remaining} left`;
+        activeView.style.display = "flex";
+        doneBanner.classList.remove("visible");
+        clueLabel.textContent = `Clue #${currentIndex + 1}`;
+        clueText.textContent = current.clue;
+        clueTip.style.display = "block";
+        nextBtn.style.display = "block";
+        nextBtn.textContent = remaining === 0 ? "Finish Game" : "Next Clue";
+        restartDoneBtn.style.display = "none";
+        revealBtn.disabled = false;
+      } else {
+        counterText.textContent = `Completed (${total} of ${total})`;
+        remainingText.textContent = "0 left";
+        activeView.style.display = "none";
+        doneBanner.classList.add("visible");
+        nextBtn.style.display = "none";
+        restartDoneBtn.style.display = "block";
+        revealBtn.disabled = true;
+      }
+
+      renderAnswer();
+      renderHistory();
+    }
+
+    nextBtn.addEventListener("click", nextClue);
+
+    revealBtn.addEventListener("click", toggleAnswer);
+
+    restartDoneBtn.addEventListener("click", () => {
+      initGame();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      if (called.length === 0) {
+        initGame();
+        return;
+      }
+      if (confirm("Restart Jesus Bingo and reshuffle all 53 clues?")) {
+        initGame();
+      }
+    });
+
+    autoRevealToggle.addEventListener("change", () => {
+      if (currentIndex >= 0 && currentIndex < deck.length) {
+        answerVisible = autoRevealToggle.checked;
+        renderAnswer();
+      }
+    });
+
+    sortBtn.addEventListener("click", () => {
+      sortAlphabetical = !sortAlphabetical;
+      sortBtn.textContent = sortAlphabetical ? "Sort: A–Z" : "Sort: Latest First";
+      renderHistory();
+    });
+
+    initGame();
+  </script>
+</body>
+</html>
