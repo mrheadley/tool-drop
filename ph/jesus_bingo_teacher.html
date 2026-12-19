@@ -334,46 +334,13 @@
       box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
     }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
     .btn-secondary {
       background: var(--surface-soft);
       color: var(--primary);
       border: 1px solid var(--border);
       font-size: 0.95rem;
       padding: 12px 14px;
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 2px 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .toggle-label input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
+      width: 100%;
     }
 
     /* Called History */
@@ -514,18 +481,7 @@
       <div class="controls">
         <button type="button" class="btn-primary" id="nextBtn">Start Game</button>
         <button type="button" class="btn-accent" id="restartDoneBtn" style="display:none;">Yes, Restart Game</button>
-
-        <div class="btn-row">
-          <button type="button" class="btn-secondary" id="revealBtn" disabled>Show Word</button>
-          <button type="button" class="btn-secondary" id="restartBtn">Restart</button>
-        </div>
-
-        <div class="toggle-row">
-          <label class="toggle-label">
-            <input type="checkbox" id="autoRevealToggle" />
-            Always show word with clue
-          </label>
-        </div>
+        <button type="button" class="btn-secondary" id="restartBtn">Restart Game</button>
       </div>
     </section>
 
@@ -758,7 +714,6 @@
     let deck = [];
     let currentIndex = -1;
     let called = [];
-    let answerVisible = false;
     let sortAlphabetical = false;
 
     const counterText = document.getElementById("counterText");
@@ -773,9 +728,7 @@
     const answerWord = document.getElementById("answerWord");
     const nextBtn = document.getElementById("nextBtn");
     const restartDoneBtn = document.getElementById("restartDoneBtn");
-    const revealBtn = document.getElementById("revealBtn");
     const restartBtn = document.getElementById("restartBtn");
-    const autoRevealToggle = document.getElementById("autoRevealToggle");
     const calledCount = document.getElementById("calledCount");
     const historyEmpty = document.getElementById("historyEmpty");
     const historyList = document.getElementById("historyList");
@@ -795,7 +748,6 @@
       deck = shuffle(CLUE_BANK);
       currentIndex = -1;
       called = [];
-      answerVisible = false;
       render();
     }
 
@@ -808,29 +760,11 @@
       if (currentIndex + 1 < deck.length) {
         currentIndex += 1;
         called.push(deck[currentIndex]);
-        answerVisible = autoRevealToggle.checked;
       } else {
         // Move into finished state
         currentIndex = deck.length;
       }
       render();
-    }
-
-    function toggleAnswer() {
-      if (currentIndex < 0 || currentIndex >= deck.length) return;
-      answerVisible = !answerVisible;
-      renderAnswer();
-    }
-
-    function renderAnswer() {
-      if (currentIndex >= 0 && currentIndex < deck.length) {
-        answerWord.textContent = deck[currentIndex].word;
-        answerBox.classList.toggle("visible", answerVisible);
-        revealBtn.textContent = answerVisible ? "Hide Word" : "Show Word";
-      } else {
-        answerBox.classList.remove("visible");
-        revealBtn.textContent = "Show Word";
-      }
     }
 
     function renderHistory() {
@@ -881,10 +815,10 @@
         clueLabel.textContent = "Teacher Reference";
         clueText.textContent = "Tap “Start Game” to draw your first random clue.";
         clueTip.style.display = "block";
+        answerBox.classList.remove("visible");
         nextBtn.style.display = "block";
         nextBtn.textContent = "Start Game";
         restartDoneBtn.style.display = "none";
-        revealBtn.disabled = true;
       } else if (currentIndex < total) {
         const current = deck[currentIndex];
         counterText.textContent = `Clue ${currentIndex + 1} of ${total}`;
@@ -894,27 +828,25 @@
         clueLabel.textContent = `Clue #${currentIndex + 1}`;
         clueText.textContent = current.clue;
         clueTip.style.display = "block";
+        answerWord.textContent = current.word;
+        answerBox.classList.add("visible");
         nextBtn.style.display = "block";
         nextBtn.textContent = remaining === 0 ? "Finish Game" : "Next Clue";
         restartDoneBtn.style.display = "none";
-        revealBtn.disabled = false;
       } else {
         counterText.textContent = `Completed (${total} of ${total})`;
         remainingText.textContent = "0 left";
         activeView.style.display = "none";
         doneBanner.classList.add("visible");
+        answerBox.classList.remove("visible");
         nextBtn.style.display = "none";
         restartDoneBtn.style.display = "block";
-        revealBtn.disabled = true;
       }
 
-      renderAnswer();
       renderHistory();
     }
 
     nextBtn.addEventListener("click", nextClue);
-
-    revealBtn.addEventListener("click", toggleAnswer);
 
     restartDoneBtn.addEventListener("click", () => {
       initGame();
@@ -927,13 +859,6 @@
       }
       if (confirm("Restart Jesus Bingo and reshuffle all 53 clues?")) {
         initGame();
-      }
-    });
-
-    autoRevealToggle.addEventListener("change", () => {
-      if (currentIndex >= 0 && currentIndex < deck.length) {
-        answerVisible = autoRevealToggle.checked;
-        renderAnswer();
       }
     });
 
