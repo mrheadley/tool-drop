@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>David Trivia! — Recall and Reflect</title>
+  <style>
+    /* Project Heritage — design tokens */
+    :root {
+      /* Brand primitives */
+      --logo-blue: #00acd5;
+      --logo-green: #90be52;
+      --logo-orange: #f8991d;
+      --logo-red: #f15e22;
+      --logo-charcoal: #231f20;
+
+      /* Blue scale — blue leads the interface */
+      --blue-50: #ebf9fd;
+      --blue-100: #d3f0f9;
+      --blue-200: #a9e4f4;
+      --blue-400: #00acd5;
+      --blue-600: #0089ae;
+      --blue-700: #007e9e;
+      --blue-800: #006b87;
+      --blue-900: #004e64;
+
+      /* Accent scales */
+      --green-50: #f1f8e6;
+      --green-100: #e2f1cb;
+      --green-500: #90be52;
+      --green-700: #5d8030;
+      --orange-50: #fff5e6;
+      --orange-100: #ffe6c2;
+      --orange-500: #f8991d;
+      --orange-600: #e28711;
+      --red-50: #fdece6;
+      --red-100: #fbd9cd;
+      --red-500: #f15e22;
+      --red-700: #bd4414;
+
+      /* Neutrals */
+      --ink: #231f20;
+      --ink-muted: #5b6165;
+      --ink-faint: #767d82;
+      --line: #dbe6eb;
+      --line-strong: #bfd0d8;
+      --bg: #f7fafc;
+      --surface: #ffffff;
+      --surface-sunken: #eef4f7;
+
+      /* Semantic roles */
+      --color-page: var(--bg);
+      --color-card: var(--surface);
+      --color-text: var(--ink);
+      --color-text-muted: var(--ink-muted);
+      --color-link: var(--blue-700);
+      --color-focus: var(--red-500);
+      --color-primary: var(--blue-700);
+      --color-primary-hover: var(--blue-800);
+      --color-cta: var(--orange-500);
+      --color-cta-hover: var(--orange-600);
+
+      /* Tints */
+      --tone-blue: var(--blue-50);
+      --tone-green: var(--green-50);
+      --tone-orange: var(--orange-50);
+      --tone-red: var(--red-50);
+      --tone-neutral: var(--surface-sunken);
+
+      /* Typography */
+      --font-sans: "Nunito", "Nunito Sans", "Varela Round", ui-rounded, "Segoe UI Rounded", system-ui, sans-serif;
+      --fw-regular: 400;
+      --fw-medium: 600;
+      --fw-bold: 700;
+      --fw-heavy: 800;
+      --fw-black: 900;
+
+      /* Shape and depth */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 10px rgba(35, 31, 32, 0.05), 0 14px 34px rgba(0, 78, 100, 0.09);
+
+      /* Touch + motion */
+      --touch-min: 46px;
+      --touch-kid: 68px;
+      --motion-fast: 140ms;
+      --motion-normal: 260ms;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *:focus-visible {
+      outline: 4px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--color-page);
+      color: var(--color-text);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* Full-Screen App Shell */
+    .app {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 172, 213, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(144, 190, 82, 0.10), transparent 38%),
+        var(--color-page);
+    }
+
+    /* Top Bar — compact so stage gets maximum TV/projector space */
+    .topbar {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+      color: #ffffff;
+      padding: clamp(10px, 1.4vh, 18px) clamp(16px, 3vw, 36px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 78, 100, 0.16);
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      background: linear-gradient(
+        90deg,
+        var(--logo-blue) 0%,
+        var(--logo-blue) 34%,
+        var(--logo-green) 34%,
+        var(--logo-green) 66%,
+        var(--logo-orange) 66%,
+        var(--logo-orange) 92%,
+        var(--logo-red) 92%,
+        var(--logo-red) 100%
+      );
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1rem + 1.5vw, 2.2rem);
+      font-weight: var(--fw-black);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-eyebrow {
+      font-size: clamp(0.75rem, 0.65rem + 0.4vw, 0.98rem);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--blue-100);
+      font-weight: var(--fw-bold);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      border-radius: var(--radius-pill);
+      min-height: var(--touch-min);
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: clamp(0.84rem, 0.78rem + 0.25vw, 1rem);
+      font-weight: var(--fw-bold);
+      cursor: pointer;
+      transition: background var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease);
+    }
+
+    .top-btn:hover {
+      background: rgba(255, 255, 255, 0.27);
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    .top-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .top-btn-label {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .top-btn-label {
+        display: inline;
+      }
+    }
+
+    /* Main Stage — fills remaining viewport height */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.2vh, 28px) clamp(16px, 3.2vw, 44px) clamp(16px, 2.4vh, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(12px, 2vh, 24px);
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-pill);
+      padding: 8px 20px;
+      box-shadow: 0 4px 14px rgba(0, 78, 100, 0.06);
+    }
+
+    .progress-bar-wrap.visible {
+      display: flex;
+    }
+
+    .step-text, .star-count-text {
+      font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem);
+      font-weight: var(--fw-heavy);
+      color: var(--blue-900);
+      white-space: nowrap;
+    }
+
+    .stars-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.2vw, 18px);
+    }
+
+    .star-slot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .star-icon {
+      width: clamp(24px, 2.4vw, 38px);
+      height: clamp(24px, 2.4vw, 38px);
+      fill: var(--line-strong);
+      transition: fill var(--motion-normal) var(--ease), transform var(--motion-normal) var(--ease);
+    }
+
+    .star-slot.earned .star-icon {
+      fill: var(--orange-500);
+      animation: starPop 420ms var(--ease);
+    }
+
+    .star-slot.current .star-icon {
+      fill: var(--blue-400);
+      transform: scale(1.22);
+    }
+
+    .star-slot.skipped .star-icon {
+      fill: var(--blue-200);
+      opacity: 0.6;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      gap: clamp(16px, 2.5vh, 28px);
+    }
+
+    .view.active {
+      display: flex;
+      animation: fadeSlideUp 300ms var(--ease);
+    }
+
+    /* Start View */
+    .welcome-card {
+      background: var(--surface);
+      border: 2px solid var(--blue-100);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: clamp(24px, 4.5vh, 52px) clamp(20px, 4vw, 56px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.4vh, 26px);
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .welcome-emoji {
+      font-size: clamp(3rem, 5vw, 4.8rem);
+      line-height: 1;
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+
+    .welcome-card h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.4rem);
+      font-weight: var(--fw-black);
+      color: var(--blue-900);
+      line-height: 1.15;
+    }
+
+    .welcome-card p {
+      margin: 0;
+      font-size: clamp(1.05rem, 0.9rem + 0.9vw, 1.6rem);
+      color: var(--ink-muted);
+      max-width: 44ch;
+    }
+
+    .mode-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .mode-label {
+      font-size: clamp(0.82rem, 0.75rem + 0.35vw, 1.05rem);
+      font-weight: var(--fw-heavy);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .mode-pills {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .mode-pill {
+      background: var(--surface-sunken);
+      color: var(--blue-900);
+      border: 2.5px solid var(--line);
+      border-radius: var(--radius-md);
+      min-height: 58px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: clamp(0.96rem, 0.85rem + 0.5vw, 1.25rem);
+      font-weight: var(--fw-heavy);
+      cursor: pointer;
+      transition: all var(--motion-fast) var(--ease);
+    }
+
+    .mode-pill.selected {
+      background: var(--tone-blue);
+      border-color: var(--blue-700);
+      color: var(--blue-900);
+      box-shadow: 0 4px 12px rgba(0, 126, 158, 0.16);
+    }
+
+    .btn-cta-hero {
+      min-width: min(360px, 100%);
+      min-height: clamp(64px, 8vh, 84px);
+      padding: 16px 36px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: var(--color-cta);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: clamp(1.3rem, 1rem + 1.1vw, 1.95rem);
+      font-weight: var(--fw-black);
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--orange-600);
+      transition: transform var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
+      touch-action: manipulation;
+    }
+
+    .btn-cta-hero:hover {
+      background: var(--color-cta-hover);
+    }
+
+    .btn-cta-hero:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--orange-600);
+    }
+
+    /* Play View */
+    .play-surface {
+      flex: 1;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: clamp(20px, 3.2vh, 40px) clamp(18px, 3.5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(16px, 2.5vh, 28px);
+    }
+
+    .question-box {
+      background: var(--tone-blue);
+      border: 2px solid var(--blue-100);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 3.5vh, 42px) clamp(18px, 3vw, 44px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.8vh, 18px);
+      flex: 1;
+    }
+
+    .question-box.reflection-mode {
+      background: var(--tone-orange);
+      border-color: var(--orange-100);
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: clamp(0.85rem, 0.72rem + 0.5vw, 1.15rem);
+      font-weight: var(--fw-black);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--blue-700);
+      border: 2px solid var(--blue-200);
+    }
+
+    .question-box.reflection-mode .q-badge {
+      color: var(--red-700);
+      border-color: var(--orange-500);
+    }
+
+    .q-text {
+      margin: 0;
+      font-size: clamp(1.55rem, 1.1rem + 2.1vw, 3.05rem);
+      font-weight: var(--fw-black);
+      line-height: 1.24;
+      color: var(--ink);
+      max-width: 28ch;
+    }
+
+    .hint-toggle {
+      background: var(--surface);
+      color: var(--blue-700);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius-pill);
+      min-height: 40px;
+      padding: 6px 16px;
+      font-family: inherit;
+      font-size: clamp(0.85rem, 0.78rem + 0.35vw, 1.05rem);
+      font-weight: var(--fw-bold);
+      cursor: pointer;
+    }
+
+    .hint-box {
+      display: none;
+      background: var(--surface);
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.25rem);
+      color: var(--ink-muted);
+      max-width: 58ch;
+      text-align: center;
+    }
+
+    .hint-box.visible {
+      display: block;
+      animation: fadeSlideUp 200ms var(--ease);
+    }
+
+    /* Widescreen 3-column MCQ grid for TV / Projector */
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(12px, 1.8vw, 22px);
+    }
+
+    @media (min-width: 820px) {
+      .options-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: clamp(72px, 11vh, 118px);
+      padding: clamp(14px, 2vh, 22px) clamp(16px, 2vw, 24px);
+      background: var(--surface);
+      border: 3px solid var(--blue-200);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.4vw, 18px);
+      text-align: left;
+      font-family: inherit;
+      font-size: clamp(1.2rem, 0.95rem + 1.1vw, 1.9rem);
+      font-weight: var(--fw-black);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--blue-100);
+      transition: transform var(--motion-fast) var(--ease),
+                  background var(--motion-fast) var(--ease),
+                  border-color var(--motion-fast) var(--ease),
+                  box-shadow var(--motion-fast) var(--ease);
+      touch-action: manipulation;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--blue-50);
+      border-color: var(--blue-400);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--blue-100);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: clamp(44px, 4.2vw, 60px);
+      height: clamp(44px, 4.2vw, 60px);
+      border-radius: 50%;
+      background: var(--blue-700);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.2rem, 1rem + 0.9vw, 1.75rem);
+      font-weight: var(--fw-black);
+    }
+
+    .option-btn.correct {
+      background: var(--tone-green);
+      border-color: var(--green-500);
+      box-shadow: 0 6px 0 var(--green-100);
+      animation: popBounce 420ms var(--ease);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--green-700);
+    }
+
+    .option-btn.wrong {
+      background: var(--tone-red);
+      border-color: var(--red-100);
+      box-shadow: none;
+      opacity: 0.65;
+      animation: gentleShake 360ms var(--ease);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--red-500);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Feedback + Bottom Dock */
+    .feedback-box {
+      display: none;
+      padding: clamp(12px, 1.8vh, 18px) 22px;
+      border-radius: var(--radius-md);
+      font-size: clamp(1.08rem, 0.9rem + 0.8vw, 1.55rem);
+      font-weight: var(--fw-heavy);
+      text-align: center;
+    }
+
+    .feedback-box.visible {
+      display: block;
+      animation: popBounce 320ms var(--ease);
+    }
+
+    .feedback-box.success {
+      background: var(--tone-green);
+      border: 2.5px solid var(--green-500);
+      color: var(--green-700);
+    }
+
+    .feedback-box.try-again {
+      background: var(--tone-orange);
+      border: 2.5px solid var(--orange-500);
+      color: var(--ink);
+    }
+
+    .bottom-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .dock-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      min-width: 220px;
+    }
+
+    .btn-primary-lg {
+      min-width: min(340px, 100%);
+      min-height: clamp(56px, 7vh, 72px);
+      padding: 12px 32px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: var(--color-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.65rem);
+      font-weight: var(--fw-black);
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--blue-900);
+      transition: transform var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease);
+    }
+
+    .btn-primary-lg:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-primary-lg:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--blue-900);
+    }
+
+    .btn-ghost {
+      background: var(--surface-sunken);
+      color: var(--blue-700);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      min-height: var(--touch-min);
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: clamp(0.9rem, 0.82rem + 0.35vw, 1.1rem);
+      font-weight: var(--fw-bold);
+      cursor: pointer;
+      transition: background var(--motion-fast) var(--ease);
+    }
+
+    .btn-ghost:hover {
+      background: var(--blue-50);
+    }
+
+    /* Finish View */
+    .finish-card {
+      background: var(--surface);
+      border: 3px solid var(--green-500);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: clamp(28px, 5vh, 58px) clamp(22px, 4vw, 56px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.4vh, 24px);
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .finish-emoji {
+      font-size: clamp(3.4rem, 6vw, 5.2rem);
+      line-height: 1;
+      animation: popBounce 600ms var(--ease);
+    }
+
+    .finish-card h2 {
+      margin: 0;
+      font-size: clamp(2rem, 1.4rem + 2.5vw, 3.6rem);
+      font-weight: var(--fw-black);
+      color: var(--blue-900);
+      line-height: 1.1;
+    }
+
+    .finish-score {
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+      font-weight: var(--fw-black);
+      color: var(--green-700);
+      background: var(--tone-green);
+      padding: 10px 26px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--green-500);
+    }
+
+    .finish-card p {
+      margin: 0;
+      font-size: clamp(1.1rem, 0.9rem + 0.9vw, 1.65rem);
+      color: var(--ink);
+      max-width: 38ch;
+    }
+
+    /* Teacher Guide Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 78, 100, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlideUp 180ms var(--ease);
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 78, 100, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: var(--fw-black);
+      color: var(--blue-900);
+    }
+
+    .modal p {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .teacher-callout {
+      background: var(--tone-orange);
+      border-left: 4px solid var(--orange-500);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+    }
+
+    .shortcuts-box {
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .shortcuts-box strong {
+      color: var(--ink);
+    }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      opacity: 0;
+      animation: confettiFall 1250ms cubic-bezier(0.15, 0.75, 0.35, 1) forwards;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0.7); }
+      50% { transform: scale(1.42) rotate(12deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.8);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>David Trivia! &#128081;</h1>
+        <span class="brand-eyebrow">Project Heritage &bull; Recall &amp; Reflect</span>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="top-btn" id="guideBtn" aria-label="Teacher Guide">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="top-btn-label">Teacher Guide</span>
+        </button>
+
+        <button type="button" class="top-btn" id="soundToggle" aria-pressed="true" aria-label="Sound On">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="top-btn-label" id="soundLabel">Sound</span>
+        </button>
+
+        <button type="button" class="top-btn" id="fullscreenBtn" aria-label="Toggle Full Screen">
+          <svg id="fsEnterIcon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="fsExitIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none;">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span class="top-btn-label" id="fsLabel">Full Screen</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" aria-live="polite">
+      <div class="progress-bar-wrap" id="progressWrap">
+        <span class="step-text" id="stepText">Question 1 of 8</span>
+        <div class="stars-track" id="starsTrack" aria-label="Progress stars"></div>
+        <span class="star-count-text" id="starCountText">Stars: 0</span>
+      </div>
+
+      <!-- Start View -->
+      <section class="view active" id="startView">
+        <div class="welcome-card">
+          <div class="welcome-emoji" aria-hidden="true">&#128081;</div>
+          <h2>Ready to Remember David?</h2>
+          <p>Let’s play together, answer fun questions, and share how we can trust God like David did!</p>
+
+          <div class="mode-group">
+            <div class="mode-label">Choose what to play</div>
+            <div class="mode-pills" role="radiogroup" aria-label="Game mode">
+              <button type="button" class="mode-pill selected" data-mode="all">Full Game (All 8)</button>
+              <button type="button" class="mode-pill" data-mode="trivia">Trivia Only (1–5)</button>
+              <button type="button" class="mode-pill" data-mode="reflection">Reflection Only (3)</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-cta-hero" id="startBtn">Let’s Play!</button>
+        </div>
+      </section>
+
+      <!-- Play View -->
+      <section class="view" id="playView">
+        <div class="play-surface">
+          <div class="question-box" id="questionBox">
+            <span class="q-badge" id="qBadge">Trivia</span>
+            <p class="q-text" id="qText"></p>
+            <button type="button" class="hint-toggle" id="hintToggle" style="display:none;">Show Teacher Idea</button>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+
+          <div class="options-list" id="optionsList"></div>
+
+          <div class="feedback-box" id="feedbackBox"></div>
+
+          <div class="bottom-dock">
+            <button type="button" class="btn-ghost" id="restartMidBtn">Home</button>
+
+            <div class="dock-center">
+              <button type="button" class="btn-cta-hero" id="shareDoneBtn" style="display:none;">We Shared Our Answer!</button>
+              <button type="button" class="btn-primary-lg" id="nextBtn" style="display:none;">Next Question</button>
+            </div>
+
+            <button type="button" class="btn-ghost" id="skipBtn">Skip</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Finish View -->
+      <section class="view" id="finishView">
+        <div class="finish-card">
+          <div class="finish-emoji" aria-hidden="true">&#127881;</div>
+          <h2>Hooray! You Did It!</h2>
+          <div class="finish-score" id="finishScore">You earned 8 stars!</div>
+          <p>Awesome job remembering David and sharing how we can trust God, be patient, and have a kind heart!</p>
+          <button type="button" class="btn-cta-hero" id="playAgainBtn">Play Again</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Teacher Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="guideTitle">Teacher Guide</h2>
+        <button type="button" class="btn-ghost" id="closeGuideBtn">Close</button>
+      </div>
+      <p>Tap an answer together for the multiple-choice trivia questions, and talk aloud for the open-ended and Personal Reflection prompts. Children earn a glowing star for each question!</p>
+      <div class="teacher-callout">
+        <strong>Note:</strong> Select questions according to age and time. Encourage practical examples rather than simply recalling facts. Use <strong>Skip</strong> anytime to move ahead.
+      </div>
+      <div class="shortcuts-box">
+        <strong>Keyboard Shortcuts (for TV / Projector):</strong><br />
+        <strong>A / B / C</strong> (or <strong>1 / 2 / 3</strong>) select an answer &bull;
+        <strong>Enter / Space</strong> starts or advances &bull;
+        <strong>F</strong> toggles Full Screen &bull;
+        <strong>M</strong> mutes sound
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_QUESTIONS = [
+  {
+    "id": 1,
+    "section": "trivia",
+    "type": "mcq",
+    "question": "Who sent Samuel to anoint David?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "King Saul",
+        "correct": false
+      },
+      {
+        "letter": "B",
+        "text": "God",
+        "correct": true
+      },
+      {
+        "letter": "C",
+        "text": "Elijah",
+        "correct": false
+      }
+    ],
+    "praise": "Yes! God sent Samuel to anoint David as the future king.",
+    "tryAgain": "Good guess! Think about who chose David to be king and try again."
+  },
+  {
+    "id": 2,
+    "section": "trivia",
+    "type": "mcq",
+    "question": "What was important to God when He chose David?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "His height",
+        "correct": false
+      },
+      {
+        "letter": "B",
+        "text": "His outward appearance",
+        "correct": false
+      },
+      {
+        "letter": "C",
+        "text": "His heart",
+        "correct": true
+      }
+    ],
+    "praise": "That’s right! God looked at David’s heart, not just the outside.",
+    "tryAgain": "Almost! People look at the outside, but what does God look at?"
+  },
+  {
+    "id": 3,
+    "section": "trivia",
+    "type": "mcq",
+    "question": "Why was David able to face Goliath?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "He trusted God",
+        "correct": true
+      },
+      {
+        "letter": "B",
+        "text": "He was bigger than Goliath",
+        "correct": false
+      },
+      {
+        "letter": "C",
+        "text": "He had the strongest armor",
+        "correct": false
+      }
+    ],
+    "praise": "Awesome! David knew God was with him, so he was brave.",
+    "tryAgain": "Nice try! Remember, David was small and didn’t wear heavy armor. Try again!"
+  },
+  {
+    "id": 4,
+    "section": "trivia",
+    "type": "open",
+    "question": "How did David express his love and gratitude to God?",
+    "hint": "Idea for 6-year-olds: Singing songs (psalms), playing his harp, praying, dancing, and saying thank you to God.",
+    "praise": "Wonderful sharing! We can thank and praise God too."
+  },
+  {
+    "id": 5,
+    "section": "trivia",
+    "type": "open",
+    "question": "How did David demonstrate restraint and patience while waiting to become king?",
+    "hint": "Idea for 6-year-olds: Even when King Saul was unkind, David did not hurt him. He waited calmly for God’s right time.",
+    "praise": "Great answer! Waiting with kindness shows real strength."
+  },
+  {
+    "id": 6,
+    "section": "reflection",
+    "type": "reflection",
+    "question": "How did David’s relationship with God influence his choices?",
+    "hint": "Encourage practical examples: Because David loved and trusted God, he was brave, kind, and waited patiently.",
+    "praise": "Thank you for thinking about how loving God helps our choices!"
+  },
+  {
+    "id": 7,
+    "section": "reflection",
+    "type": "reflection",
+    "question": "Can you share a situation in which you demonstrated faith, patience or self-control since we learned about David?",
+    "hint": "Encourage a real-life story: waiting your turn, staying calm when upset, or praying when something felt hard.",
+    "praise": "Way to go! You are putting what you learned into action!"
+  },
+  {
+    "id": 8,
+    "section": "reflection",
+    "type": "reflection",
+    "question": "Which of David’s qualities would you like to develop more in your life?",
+    "hint": "Ideas to choose from: trusting God, being brave, showing kindness, having patience, or praising God.",
+    "praise": "What a wonderful goal! God can help you grow every day."
+  }
+];
+
+    let selectedMode = "all";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let results = [];
+    let answeredCurrent = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const guideBtn = document.getElementById("guideBtn");
+    const guideModal = document.getElementById("guideModal");
+    const closeGuideBtn = document.getElementById("closeGuideBtn");
+
+    const soundToggle = document.getElementById("soundToggle");
+    const soundOnIcon = document.getElementById("soundOnIcon");
+    const soundOffIcon = document.getElementById("soundOffIcon");
+    const soundLabel = document.getElementById("soundLabel");
+
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const fsEnterIcon = document.getElementById("fsEnterIcon");
+    const fsExitIcon = document.getElementById("fsExitIcon");
+    const fsLabel = document.getElementById("fsLabel");
+
+    const progressWrap = document.getElementById("progressWrap");
+    const stepText = document.getElementById("stepText");
+    const starCountText = document.getElementById("starCountText");
+    const starsTrack = document.getElementById("starsTrack");
+
+    const startView = document.getElementById("startView");
+    const playView = document.getElementById("playView");
+    const finishView = document.getElementById("finishView");
+
+    const modePills = Array.from(document.querySelectorAll(".mode-pill"));
+    const startBtn = document.getElementById("startBtn");
+
+    const questionBox = document.getElementById("questionBox");
+    const qBadge = document.getElementById("qBadge");
+    const qText = document.getElementById("qText");
+    const hintToggle = document.getElementById("hintToggle");
+    const hintBox = document.getElementById("hintBox");
+    const optionsList = document.getElementById("optionsList");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const shareDoneBtn = document.getElementById("shareDoneBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartMidBtn = document.getElementById("restartMidBtn");
+    const skipBtn = document.getElementById("skipBtn");
+
+    const finishScore = document.getElementById("finishScore");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const confettiLayer = document.getElementById("confettiLayer");
+
+    /* ---------------- Web Audio Synthesizer ---------------- */
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = "sine", volume = 0.16) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playTap() {
+      playTone(520, 0, 0.08, "triangle", 0.12);
+    }
+
+    function playCorrect() {
+      playTone(523.25, 0.00, 0.14, "triangle", 0.16);
+      playTone(659.25, 0.09, 0.14, "triangle", 0.16);
+      playTone(783.99, 0.18, 0.16, "triangle", 0.16);
+      playTone(1046.5, 0.28, 0.30, "sine", 0.18);
+    }
+
+    function playTryAgain() {
+      playTone(330, 0.00, 0.14, "sine", 0.13);
+      playTone(277, 0.11, 0.18, "sine", 0.12);
+    }
+
+    function playShare() {
+      playTone(587.33, 0.00, 0.16, "sine", 0.15);
+      playTone(880.00, 0.11, 0.28, "triangle", 0.16);
+    }
+
+    function playFanfare() {
+      const notes = [
+        [523.25, 0.00, 0.14],
+        [659.25, 0.12, 0.14],
+        [783.99, 0.24, 0.14],
+        [1046.5, 0.36, 0.22],
+        [783.99, 0.56, 0.12],
+        [1046.5, 0.68, 0.42]
+      ];
+      for (const [f, t, d] of notes) {
+        playTone(f, t, d, "triangle", 0.17);
+      }
+    }
+
+    /* ---------------- Confetti Burst ---------------- */
+    function burstConfetti(count = 32) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#00acd5", "#90be52", "#f8991d", "#f15e22"];
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.42;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.left = originX + "px";
+        piece.style.top = originY + "px";
+        piece.style.background = colors[i % colors.length];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const distance = 110 + Math.random() * Math.min(window.innerWidth * 0.28, 320);
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance - 50 + Math.random() * 160;
+        const rot = (Math.random() * 540 - 270) + "deg";
+
+        piece.style.setProperty("--dx", dx.toFixed(1) + "px");
+        piece.style.setProperty("--dy", dy.toFixed(1) + "px");
+        piece.style.setProperty("--rot", rot);
+        piece.style.animationDelay = (Math.random() * 100).toFixed(0) + "ms";
+
+        confettiLayer.appendChild(piece);
+        setTimeout(() => piece.remove(), 1400);
+      }
+    }
+
+    /* ---------------- Fullscreen Toggle ---------------- */
+    function updateFullscreenUI() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fsEnterIcon.style.display = isFs ? "none" : "block";
+      fsExitIcon.style.display = isFs ? "block" : "none";
+      fsLabel.textContent = isFs ? "Exit Full Screen" : "Full Screen";
+      fullscreenBtn.setAttribute("aria-label", isFs ? "Exit Full Screen" : "Enter Full Screen");
+    }
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenUI);
+
+    /* ---------------- UI Helpers ---------------- */
+    function showView(viewEl) {
+      [startView, playView, finishView].forEach(v => v.classList.remove("active"));
+      void viewEl.offsetWidth;
+      viewEl.classList.add("active");
+    }
+
+    function createStarSvg() {
+      return `<svg class="star-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.39 6.16 20.46l1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/>
+      </svg>`;
+    }
+
+    function renderStars() {
+      const earnedCount = results.filter(r => r === "earned").length;
+      stepText.textContent = `Question ${Math.min(currentIndex + 1, activeQuestions.length)} of ${activeQuestions.length}`;
+      starCountText.textContent = `Stars: ${earnedCount}`;
+
+      starsTrack.innerHTML = "";
+      activeQuestions.forEach((_, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "star-slot";
+        if (results[idx] === "earned") {
+          slot.classList.add("earned");
+        } else if (results[idx] === "skipped") {
+          slot.classList.add("skipped");
+        } else if (idx === currentIndex) {
+          slot.classList.add("current");
+        }
+        slot.innerHTML = createStarSvg();
+        starsTrack.appendChild(slot);
+      });
+    }
+
+    function startGame() {
+      playTap();
+      if (selectedMode === "trivia") {
+        activeQuestions = ALL_QUESTIONS.filter(q => q.section === "trivia");
+      } else if (selectedMode === "reflection") {
+        activeQuestions = ALL_QUESTIONS.filter(q => q.section === "reflection");
+      } else {
+        activeQuestions = ALL_QUESTIONS.slice();
+      }
+
+      currentIndex = 0;
+      results = new Array(activeQuestions.length).fill(null);
+      progressWrap.classList.add("visible");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= activeQuestions.length) {
+        showFinish();
+        return;
+      }
+
+      const q = activeQuestions[currentIndex];
+      answeredCurrent = false;
+
+      const isReflection = q.section === "reflection";
+      questionBox.classList.toggle("reflection-mode", isReflection);
+
+      if (q.type === "mcq") {
+        qBadge.textContent = `Trivia Question #${q.id}`;
+      } else if (q.type === "open") {
+        qBadge.textContent = `Talk Together #${q.id}`;
+      } else {
+        qBadge.textContent = "Personal Reflection";
+      }
+
+      qText.textContent = q.question;
+
+      if (q.hint) {
+        hintToggle.style.display = "inline-block";
+        hintToggle.textContent = "Show Teacher Idea";
+        hintBox.textContent = q.hint;
+        hintBox.classList.remove("visible");
+      } else {
+        hintToggle.style.display = "none";
+        hintBox.classList.remove("visible");
+      }
+
+      feedbackBox.className = "feedback-box";
+      feedbackBox.textContent = "";
+      nextBtn.style.display = "none";
+      nextBtn.textContent = currentIndex === activeQuestions.length - 1 ? "Finish Game!" : "Next Question";
+      optionsList.innerHTML = "";
+
+      if (q.type === "mcq") {
+        optionsList.style.display = "grid";
+        shareDoneBtn.style.display = "none";
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.letter = opt.letter;
+          btn.innerHTML = `<span class="option-letter">${opt.letter}</span><span>${opt.text}</span>`;
+          btn.addEventListener("click", () => handleMcqChoice(btn, opt, q));
+          optionsList.appendChild(btn);
+        });
+      } else {
+        optionsList.style.display = "none";
+        shareDoneBtn.style.display = "inline-block";
+        shareDoneBtn.textContent = isReflection ? "We Shared Our Story!" : "We Shared Our Answer!";
+      }
+
+      skipBtn.style.visibility = "visible";
+      renderStars();
+      showView(playView);
+    }
+
+    function handleMcqChoice(btn, opt, q) {
+      if (answeredCurrent) return;
+
+      if (opt.correct) {
+        answeredCurrent = true;
+        btn.classList.add("correct");
+        Array.from(optionsList.querySelectorAll(".option-btn")).forEach(b => {
+          b.disabled = true;
+        });
+
+        results[currentIndex] = "earned";
+        renderStars();
+
+        feedbackBox.textContent = q.praise;
+        feedbackBox.className = "feedback-box success visible";
+        nextBtn.style.display = "inline-block";
+        skipBtn.style.visibility = "hidden";
+
+        playCorrect();
+        burstConfetti(34);
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+
+        feedbackBox.textContent = q.tryAgain;
+        feedbackBox.className = "feedback-box try-again visible";
+
+        playTryAgain();
+      }
+    }
+
+    function handleOpenShare() {
+      if (answeredCurrent) return;
+      const q = activeQuestions[currentIndex];
+      answeredCurrent = true;
+      results[currentIndex] = "earned";
+      renderStars();
+
+      shareDoneBtn.style.display = "none";
+      skipBtn.style.visibility = "hidden";
+      feedbackBox.textContent = q.praise;
+      feedbackBox.className = "feedback-box success visible";
+      nextBtn.style.display = "inline-block";
+
+      playShare();
+      burstConfetti(28);
+    }
+
+    function goNext() {
+      playTap();
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function skipQuestion() {
+      playTap();
+      if (!answeredCurrent) {
+        results[currentIndex] = "skipped";
+      }
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function showFinish() {
+      const earned = results.filter(r => r === "earned").length;
+      const starWord = earned === 1 ? "star" : "stars";
+      finishScore.textContent = `You earned ${earned} of ${activeQuestions.length} ${starWord}!`;
+      stepText.textContent = "All Done!";
+      starCountText.textContent = `Stars: ${earned}`;
+      renderStars();
+      showView(finishView);
+      playFanfare();
+      burstConfetti(54);
+    }
+
+    function goHome() {
+      playTap();
+      progressWrap.classList.remove("visible");
+      showView(startView);
+    }
+
+    /* ---------------- Event Listeners ---------------- */
+    guideBtn.addEventListener("click", () => {
+      playTap();
+      guideModal.classList.add("open");
+    });
+
+    closeGuideBtn.addEventListener("click", () => {
+      playTap();
+      guideModal.classList.remove("open");
+    });
+
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal) {
+        guideModal.classList.remove("open");
+      }
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+      soundToggle.setAttribute("aria-label", soundEnabled ? "Sound On" : "Sound Off");
+      soundOnIcon.style.display = soundEnabled ? "block" : "none";
+      soundOffIcon.style.display = soundEnabled ? "none" : "block";
+      soundLabel.textContent = soundEnabled ? "Sound" : "Muted";
+      if (soundEnabled) playTap();
+    });
+
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+    modePills.forEach(pill => {
+      pill.addEventListener("click", () => {
+        playTap();
+        selectedMode = pill.dataset.mode;
+        modePills.forEach(p => p.classList.toggle("selected", p === pill));
+      });
+    });
+
+    startBtn.addEventListener("click", startGame);
+    shareDoneBtn.addEventListener("click", handleOpenShare);
+    nextBtn.addEventListener("click", goNext);
+    skipBtn.addEventListener("click", skipQuestion);
+    restartMidBtn.addEventListener("click", goHome);
+    playAgainBtn.addEventListener("click", goHome);
+
+    hintToggle.addEventListener("click", () => {
+      playTap();
+      const showing = hintBox.classList.toggle("visible");
+      hintToggle.textContent = showing ? "Hide Teacher Idea" : "Show Teacher Idea";
+    });
+
+    /* Keyboard shortcuts for TV / projector control */
+    document.addEventListener("keydown", (e) => {
+      if (guideModal.classList.contains("open")) {
+        if (e.key === "Escape") guideModal.classList.remove("open");
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "f") {
+        toggleFullscreen();
+        return;
+      }
+      if (key === "m") {
+        soundToggle.click();
+        return;
+      }
+
+      if (startView.classList.contains("active")) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startGame();
+        }
+        return;
+      }
+
+      if (finishView.classList.contains("active")) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goHome();
+        }
+        return;
+      }
+
+      if (playView.classList.contains("active")) {
+        const letterMap = { "a": "A", "1": "A", "b": "B", "2": "B", "c": "C", "3": "C" };
+        if (letterMap[key] && !answeredCurrent) {
+          const btn = optionsList.querySelector(`.option-btn[data-letter="${letterMap[key]}"]`);
+          if (btn && !btn.disabled) btn.click();
+          return;
+        }
+        if (e.key === "Enter" || e.key === " ") {
+          if (nextBtn.style.display !== "none") {
+            e.preventDefault();
+            goNext();
+          } else if (shareDoneBtn.style.display !== "none") {
+            e.preventDefault();
+            handleOpenShare();
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
